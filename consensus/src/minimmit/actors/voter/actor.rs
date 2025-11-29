@@ -1,3 +1,4 @@
+use std::time::Duration;
 use crate::{
     minimmit::actors::voter::Config,
     simplex::{
@@ -10,7 +11,6 @@ use commonware_cryptography::{Digest, PublicKey};
 use commonware_p2p::{Blocker, Sender};
 use commonware_runtime::{spawn_cell, Clock, ContextCell, Handle, Metrics, Spawner, Storage};
 use rand::{CryptoRng, Rng};
-use std::time::Duration;
 use tracing::info;
 
 /// Actor responsible for driving participation in the consensus protocol.
@@ -26,6 +26,7 @@ pub struct Actor<
 > {
     context: ContextCell<E>,
 
+    scheme: S,
     #[allow(dead_code)]
     blocker: B,
     #[allow(dead_code)]
@@ -48,9 +49,10 @@ impl<
     > Actor<E, P, S, B, D, A, R, F>
 {
     pub fn new(context: E, cfg: Config<S, B, D, A, R, F>) -> Self {
-        info!("Actor initialized");
+        info!("Actor {:?} initialized", cfg.scheme.me());
         Self {
             context: ContextCell::new(context),
+            scheme: cfg.scheme,
             blocker: cfg.blocker,
             automaton: cfg.automaton,
             relay: cfg.relay,
@@ -64,7 +66,7 @@ impl<
 
     async fn run(self, _sender: impl Sender<PublicKey = P>) {
         loop {
-            info!("Voter running...");
+            info!("Voter {:?} running...", self.scheme.me());
             self.context.sleep(Duration::from_secs(1)).await;
         }
     }
