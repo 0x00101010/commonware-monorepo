@@ -18,7 +18,7 @@ impl<S: Scheme, D: Digest> Mailbox<S, D> {
     /// This is a non-blocking send using try_send. If the observer actor's
     /// channel is full or closed, the message is dropped to avoid blocking
     /// the resolver.
-    pub fn send(&mut self, certificate: Voter<S, D>) {
+    pub async fn send(&mut self, certificate: Voter<S, D>) {
         let _ = self.sender.try_send(certificate);
     }
 }
